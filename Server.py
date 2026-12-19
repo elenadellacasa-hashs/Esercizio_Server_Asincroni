@@ -17,13 +17,39 @@ class NameServer:
                 data = await reader.readline()
                 if not data:
                     break
-                richiesta_json = json.loads(data.decode())
+                try:
+                    richiesta_json = json.loads(data.decode())
+                except json.JSONDecodeError:
+                    diz_risposta = {
+                        "status": "error",
+                        "message": "JSON non valido"
+                    }
+                    risposta_json = json.dumps(diz_risposta) + "\n"
+                    writer.write(risposta_json.encode())
+                    await writer.drain()
+                    continue
                 if richiesta_json["service"] == "time":
                     diz_risposta = {
                         "status": "ok",
                         "service": "time",
                         "host": self.dizionario["time"][0],
                         "port": self.dizionario["time"][1]
+                    }
+                    risposta_json = json.dumps(diz_risposta) + "\n"
+                    writer.write(risposta_json.encode())
+                elif richiesta_json["service"] == "echo":
+                    diz_risposta = {
+                        "status": "ok",
+                        "service": "echo",
+                        "host": self.dizionario["echo"][0],
+                        "port": self.dizionario["echo"][1]
+                    }
+                    risposta_json = json.dumps(diz_risposta) + "\n"
+                    writer.write(risposta_json.encode())
+                else:
+                    diz_risposta = {
+                        "status": "error",
+                        "message": "servizio inesistente"
                     }
                     risposta_json = json.dumps(diz_risposta) + "\n"
                     writer.write(risposta_json.encode())
@@ -56,10 +82,28 @@ class TimeServer:
                 data = await reader.readline()
                 if not data:
                     break
+                try:
+                    richiesta_json = json.loads(data.decode())
+                except json.JSONDecodeError:
+                    diz_risposta = {
+                        "status": "error",
+                        "message": "JSON non valido"
+                    }
+                    risposta_json = json.dumps(diz_risposta) + "\n"
+                    writer.write(risposta_json.encode())
+                    await writer.drain()
+                    continue
                 data_json = json.loads(data.decode())
                 if data_json["cmd"] != "time":
                     print("Comando errato")
-                    break
+                    diz_risposta = {
+                        "status": "error",
+                        "message": "comando errato"
+                    }
+                    risposta_json = json.dumps(diz_risposta) + "\n"
+                    writer.write(risposta_json.encode())
+                    await writer.drain()
+                    continue
                 data_ora = datetime.now()
                 data_ora_formattate = data_ora.strftime("%Y-%m-%d %H:%M:%S")
                 diz_risp = {
@@ -99,12 +143,28 @@ class EchoServer:
                 data = await reader.readline()
                 if not data:
                     break
-                data_json = json.loads(data.decode())
+                try:
+                    richiesta_json = json.loads(data.decode())
+                except json.JSONDecodeError:
+                    diz_risposta = {
+                        "status": "error",
+                        "message": "JSON non valido"
+                    }
+                    risposta_json = json.dumps(diz_risposta) + "\n"
+                    writer.write(risposta_json.encode())
+                    await writer.drain()
+                    continue
                 if data_json["cmd"] != "echo":
                     print("Comando errato")
-                    break
+                    diz_risposta = {
+                        "status": "error",
+                        "message": "comando errato"
+                    }
+                    risposta_json = json.dumps(diz_risposta) + "\n"
+                    writer.write(risposta_json.encode())
+                    await writer.drain()
+                    continue
 
-                print ("ciao")
                 echo = data_json["text"]
                 diz_risp = {
                     "status": "ok",
