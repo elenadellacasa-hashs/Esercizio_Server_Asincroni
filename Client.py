@@ -4,10 +4,6 @@ import sys
 
 
 async def connessione_NameServer():
-    if len(sys.argv) < 2:
-        print("Errore!!! non abbastanza argomenti inseriti. Formattazione corretta: python nome_file.py nome_server")
-        return
-    server = sys.argv[1]
     addr, port = None, None
     reader, writer = None, None
     try:
@@ -28,6 +24,8 @@ async def connessione_NameServer():
         if risposta_json["status"] == "ok":
             addr = risposta_json["host"]
             port = risposta_json["port"]
+        else:
+            print(f"Errore dal server: {risposta_json["message"]}")
 
     except KeyboardInterrupt:
         print("Interruzione da tastiera")
@@ -60,6 +58,8 @@ async def connessione_server(addr, port, server):
             risposta_json = json.loads(risposta.decode())
             if risposta_json["status"] == "ok":
                 print(f"Risposta ricevuta correttamente. risposta: {risposta_json}")
+            else:
+                print(f"Errore dal time server: {risposta_json["message"]}")
         elif server == "echo":
             print("Inserire il testo:")
             text = await asyncio.to_thread(input)
@@ -75,6 +75,8 @@ async def connessione_server(addr, port, server):
             risposta_json = json.loads(risposta.decode())
             if risposta_json["status"] == "ok":
                 print(f"Risposta ricevuta correttamente. risposta: {risposta_json}")
+            else:
+                print(f"Errore dell'echo server: {risposta_json["message"]}")
     except KeyboardInterrupt:
         print("Interruzione da tastiera")
     except Exception as e:
@@ -88,7 +90,14 @@ async def connessione_server(addr, port, server):
 
 async def main():
     try:
-        await connessione_NameServer()
+        if len(sys.argv)>=2:
+            servizio = sys.argv[1]
+            await connessione_NameServer(servizio)
+        else:
+            servizi = ["time", "echo"]
+            for server in servizi:
+                await connessione_NameServer(server)
+        
     except KeyboardInterrupt:
         print("Interruzione da tastiera")
 
