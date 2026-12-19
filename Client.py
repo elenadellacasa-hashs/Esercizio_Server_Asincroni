@@ -3,7 +3,7 @@ import asyncio
 import sys
 
 
-async def connessione_NameServer():
+async def connessione_NameServer(server):
     addr, port = None, None
     reader, writer = None, None
     try:
