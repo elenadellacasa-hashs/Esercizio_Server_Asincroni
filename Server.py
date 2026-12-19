@@ -144,7 +144,7 @@ class EchoServer:
                 if not data:
                     break
                 try:
-                    richiesta_json = json.loads(data.decode())
+                    data_json = json.loads(data.decode())
                 except json.JSONDecodeError:
                     diz_risposta = {
                         "status": "error",
